@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+{% block title %}History - BriefReady AI{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <div class="panel-head">
+  <h1>Past analyses</h1>
+  <a class="btn" href="{{ url_for('compare_analyses') }}">Compare Briefs</a>
+</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}" role="alert">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if items %}
+  <ul class="history">
+    {% for i in items %}
+    <li>
+      <a href="{{ url_for('analysis_page', analysis_id=i.id) }}">
+        <strong>{{ i.title }}</strong>
+        <small>{{ i.created_at|pretty_date }}</small>
+      </a>
+      <span class="score-pill">Clarity {{ i.score }}</span>
+      <form method="post" action="{{ url_for('analysis_delete', analysis_id=i.id) }}" data-confirm="Delete this analysis?">
+        <button class="textlink danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><p>No analyses yet. Paste a client request to get started.</p>
+    <a class="btn" href="{{ url_for('dashboard') }}">Analyze a brief</a></div>
+  {% endif %}
+</section>
+{% endblock %}

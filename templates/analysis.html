@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+{% set r = a.result %}
+{% set total = r.deliverables|length %}
+{% block title %}{{ r.project_title }} - BriefReady AI{% endblock %}
+{% block content %}
+<section class="wrap result" data-id="{{ a.id }}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash {{ category }}" role="alert">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endwith %}
+  <div class="result-head">
+    <div>
+      <h1>{{ r.project_title }}</h1>
+      <p class="lede small">{{ r.summary }}</p>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url_for('analysis_pdf', analysis_id=a.id) }}">Download PDF</a>
+        <a class="btn ghost" href="{{ url_for('analysis_markdown', analysis_id=a.id) }}">Download Markdown</a>
+        <a class="btn ghost" href="{{ url_for('dashboard') }}">New analysis</a>
+        <a class="btn ghost" href="/">Home</a>
+      </div>
+    </div>
+    <div class="score" style="--p: {{ r.clarity_score }}">
+      <div class="score-ring"><span>{{ r.clarity_score }}</span></div>
+      <p>Clarity score<br><small>How complete the request is</small></p>
+    </div>
+  </div>
+
+  <details class="original">
+    <summary>Original request</summary>
+    <p>{{ a.request or "Original request was not saved for this analysis." }}</p>
+  </details>
+
+  <div class="summary-strip">
+    <div class="tally ok"><strong>{{ r.confirmed|length }}</strong> confirmed</div>
+    <div class="tally vague"><strong>{{ r.unclear|length }}</strong> unclear</div>
+    <div class="tally gap"><strong>{{ r.missing|length }}</strong> missing</div>
+  </div>
+
+  <div class="cols">
+    <section class="block ok">
+      <h2>Confirmed requirements</h2>
+      {% for c in r.confirmed %}
+      <div class="item"><p>{{ c.requirement }}</p>{% if c.evidence %}<small class="quote">{{ c.evidence }}</small>{% endif %}</div>
+      {% else %}<p class="muted">Nothing was stated clearly enough to confirm.</p>{% endfor %}
+    </section>
+
+    <section class="block vague">
+      <h2>Unclear requirements</h2>
+      {% for u in r.unclear %}
+      <div class="item"><p>{{ u.statement }}</p>
+        <small>{{ u.why_unclear }}</small>
+        {% if u.clarification %}<small class="fix">To clarify: {{ u.clarification }}</small>{% endif %}</div>
+      {% else %}<p class="muted">No ambiguous statements found.</p>{% endfor %}
+    </section>
+
+    <section class="block gap">
+      <h2>Missing decisions</h2>
+      {% for m in r.missing %}
+      <div class="item"><p>{{ m.decision }}
+        <span class="tag p-{{ m.priority|lower }}">{{ m.priority }}</span></p>
+        <small>{{ m.category }}: {{ m.why_it_matters }}</small></div>
+      {% else %}<p class="muted">No missing decisions found.</p>{% endfor %}
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Questions to ask the client</h2>
+      <button class="btn ghost small" id="copy-questions" type="button">Copy all</button>
+    </div>
+    <ol class="questions" id="questions">
+      {% for q in r.questions %}
+      <li><span class="q">{{ q.question }}</span><small>{{ q.why }}</small></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <div class="two">
+    <section class="panel">
+      <div class="panel-head"><h2>Deliverables</h2>
+        <span id="progress-label" class="muted">{{ a.checked|length }} of {{ total }} done</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ a.checked|length }}">
+        <div id="bar-fill" style="width: {{ (a.checked|length / total * 100) if total else 0 }}%"></div></div>
+      {% for phase in ['Discovery','Design','Development','Testing','Launch'] %}
+      {% if r.deliverables|selectattr('phase','equalto',phase)|list %}
+      <h3 class="phase">{{ phase }}</h3>
+      <ul class="checklist">
+        {% for d in r.deliverables %}{% if d.phase == phase %}
+        <li><label><input type="checkbox" data-index="{{ loop.index0 }}" {% if loop.index0 in a.checked %}checked{% endif %}>
+          <span>{{ d.task }}</span></label></li>
+        {% endif %}{% endfor %}
+      </ul>
+      {% endif %}
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Project intelligence</h2>
+      <div class="intel">
+        <div><small>Complexity</small><strong>{{ r.intelligence.complexity }}</strong></div>
+        <div><small>Estimated effort</small><strong>{{ r.intelligence.estimated_effort }}</strong></div>
+      </div>
+      <div class="meter" aria-label="Complexity {{ r.intelligence.complexity_score }} out of 10">
+        {% for n in range(1, 11) %}<i class="{{ 'on' if n <= r.intelligence.complexity_score }}"></i>{% endfor %}
+      </div>
+      {% if r.intelligence.risks %}
+      <h3 class="phase">Risks</h3>
+      <ul class="risks">
+        {% for k in r.intelligence.risks %}
+        <li><p>{{ k.risk }} <span class="tag p-{{ k.severity|lower }}">{{ k.severity }}</span></p>
+          <small>{{ k.mitigation }}</small></li>
+        {% endfor %}
+      </ul>{% endif %}
+      {% if r.intelligence.observations %}
+      <h3 class="phase">Observations</h3>
+      <ul class="plain">{% for o in r.intelligence.observations %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+      {% if r.assumptions %}
+      <h3 class="phase">Assumptions to confirm</h3>
+      <ul class="plain">{% for s in r.assumptions %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+  </div>
+
+  <!-- Client Sign-off -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Client Sign-off</h2>
+      <span class="tag">{{ a.signoff_status }}</span>
+    </div>
+
+    {% if a.signoff_status != "Pending" %}
+      <p><strong>Status:</strong> {{ a.signoff_status }}</p>
+      <p><strong>Client:</strong> {{ a.client_name }}</p>
+      {% if a.client_comment %}
+        <p><strong>Client comment:</strong> {{ a.client_comment }}</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">This brief is awaiting client approval or feedback.</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('analysis_signoff', analysis_id=a.id) }}">
+      <label for="client_name">Client name</label>
+      <input
+        type="text"
+        id="client_name"
+        name="client_name"
+        maxlength="100"
+        value="{{ a.client_name }}"
+        placeholder="Enter client name"
+        required
+      >
+
+      <label for="client_comment">Comments or requested changes</label>
+      <textarea
+        id="client_comment"
+        name="client_comment"
+        maxlength="2000"
+        rows="4"
+        placeholder="Enter feedback or requested changes..."
+      >{{ a.client_comment }}</textarea>
+
+      <div class="hero-actions">
+        <button class="btn" type="submit" name="status" value="Approved">
+          Approve Brief
+        </button>
+        <button class="btn ghost" type="submit" name="status" value="Changes requested">
+          Request Changes
+        </button>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+{% block title %}Compare Briefs - BriefReady AI{% endblock %}
+
+{% block content %}
+<section class="wrap narrow">
+  <h1>Compare Saved Briefs</h1>
+  <p class="lede small">Select two saved analyses to compare their project requirements and results.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if items|length < 2 %}
+    <div class="empty">
+      <p>You need at least two saved analyses to compare.</p>
+      <a class="btn" href="{{ url_for('dashboard') }}">Create an analysis</a>
+    </div>
+  {% else %}
+    <section class="panel">
+      <form method="POST">
+        <label for="first_id">First brief</label>
+        <select id="first_id" name="first_id" required>
+          <option value="">Select first brief</option>
+          {% for item in items %}
+            <option value="{{ item.id }}">{{ item.title }} — {{ item.created_at|pretty_date }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="second_id">Second brief</label>
+        <select id="second_id" name="second_id" required>
+          <option value="">Select second brief</option>
+          {% for item in items %}
+            <option value="{{ item.id }}">{{ item.title }} — {{ item.created_at|pretty_date }}</option>
+          {% endfor %}
+        </select>
+
+        <button class="btn" type="submit">Compare Briefs</button>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if first and second %}
+    <div class="two">
+      {% for brief in [first, second] %}
+        <section class="panel">
+          <h2>{{ brief.title }}</h2>
+          <p class="muted">{{ brief.created_at|pretty_date }}</p>
+          <h3>Clarity score</h3>
+          <p><strong>{{ brief.result.clarity_score }}/100</strong></p>
+          <h3>Confirmed requirements</h3>
+          <p>{{ brief.result.confirmed|length }}</p>
+          <h3>Unclear requirements</h3>
+          <p>{{ brief.result.unclear|length }}</p>
+          <h3>Missing decisions</h3>
+          <p>{{ brief.result.missing|length }}</p>
+          <h3>Client questions</h3>
+          <p>{{ brief.result.questions|length }}</p>
+          <h3>Deliverables</h3>
+          <p>{{ brief.result.deliverables|length }}</p>
+          <a class="btn ghost" href="{{ url_for('analysis_page', analysis_id=brief.id) }}">Open Brief</a>
+        </section>
+      {% endfor %}
+    </div>
+
+    <section class="panel">
+      <h2>Comparison Summary</h2>
+      <p><strong>Clarity score difference:</strong>
+        {{ (first.result.clarity_score - second.result.clarity_score)|abs }} points
+      </p>
+      <p><strong>Confirmed requirements difference:</strong>
+        {{ (first.result.confirmed|length - second.result.confirmed|length)|abs }}
+      </p>
+      <p><strong>Missing decisions difference:</strong>
+        {{ (first.result.missing|length - second.result.missing|length)|abs }}
+      </p>
+    </section>
+  {% endif %}
+
+  <div class="hero-actions">
+    <a class="btn ghost" href="{{ url_for('history') }}">Back to History</a>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
+  </div>
+</section>
+{% endblock %}

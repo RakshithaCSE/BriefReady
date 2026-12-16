@@ -1,0 +1,57 @@
+
+{% extends "base.html" %}
+{% block title %}New analysis - BriefReady AI{% endblock %}
+{% block content %}
+<section class="wrap dash">
+  <div class="dash-main">
+    <h1>Paste the client's request</h1>
+    <p class="lede small">Use the client's own words. Messy is fine.</p>
+
+    <div class="samples">
+      <span>Try an example:</span>
+      {% for s in samples %}
+      <button type="button" class="chip" data-sample="{{ s.text }}">{{ s.label }}</button>
+      {% endfor %}
+    </div>
+
+    <h2>Project templates</h2>
+    <p class="muted">Choose a project type to start with a sample request.</p>
+
+    <div class="samples project-templates">
+      <button type="button" class="chip" data-template="website">Website</button>
+      <button type="button" class="chip" data-template="mobile">Mobile App</button>
+      <button type="button" class="chip" data-template="ecommerce">E-commerce</button>
+      <button type="button" class="chip" data-template="marketing">Marketing</button>
+    </div>
+
+    <label class="sr" for="brief">Project request</label>
+    <textarea id="brief" rows="10" maxlength="{{ max_chars }}" data-min="{{ min_chars }}"
+      placeholder="Example: I need a website where customers can order food..."></textarea>
+    <div class="dash-row">
+      <span id="count" class="muted">0 / {{ max_chars }}</span>
+      <button id="analyze" class="btn" type="button">Analyze brief</button>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div id="loading" class="loading" hidden>
+      <span class="spinner"></span>
+      <span id="loading-text">Reading the request...</span>
+    </div>
+  </div>
+
+  <aside class="dash-side">
+    <h2>Recent analyses</h2>
+    {% if recent %}
+    <ul class="recent">
+      {% for r in recent %}
+      <li><a href="{{ url_for('analysis_page', analysis_id=r.id) }}">
+        <span>{{ r.title }}</span><small>{{ r.created_at|pretty_date }} &middot; clarity {{ r.score }}</small></a></li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('history') }}" class="textlink">View all</a>
+    {% else %}
+    <p class="muted">Nothing yet. Your first analysis will show up here.</p>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

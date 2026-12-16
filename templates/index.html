@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero wrap">
+  <div class="hero-copy">
+    <h1>Read the client's brief the way a developer has to.</h1>
+    <p class="lede">Paste a vague project request. BriefReady AI marks what is confirmed, what is unclear, and what nobody has decided yet, then writes the questions to send back.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('dashboard') }}">Analyze a brief</a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+
+  <div class="markup" aria-label="Interactive example of a marked-up brief">
+    <p class="markup-note-label">Client message</p>
+    <p class="markup-text">
+      I need a
+      <button class="mk ok" data-note="Confirmed: a food delivery website is the project."  data-kind="Confirmed">food delivery website</button>.
+      Customers should
+      <button class="mk ok" data-note="Confirmed: customers place orders." data-kind="Confirmed">order food</button>,
+      restaurants should
+      <button class="mk vague" data-note="Unclear: manage how? A full dashboard, menu editing, accepting or rejecting orders, reports?" data-kind="Unclear">manage orders</button>,
+      and delivery people should
+      <button class="mk vague" data-note="Unclear: are drivers employees or freelancers? Is there a driver app, live location, route planning?" data-kind="Unclear">deliver the food</button>.
+      <button class="mk gap" data-note="Missing: no mention of online payments, payment providers, or tips." data-kind="Missing">payments?</button>
+      <button class="mk gap" data-note="Missing: no deadline or budget. This changes the whole scope." data-kind="Missing">deadline?</button>
+      <button class="mk gap" data-note="Missing: no login system, user roles or tech stack mentioned." data-kind="Missing">login &amp; tech?</button>
+    </p>
+    <div class="markup-note" id="markup-note" aria-live="polite">
+      <strong>Tap a highlight</strong>
+      <span>to see what the AI notices.</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap how" id="how">
+  <h2>From a vague request to a plan the team can start on</h2>
+  <div class="how-grid">
+    <div><h3>Mark the brief</h3><p>Confirmed requirements, unclear statements and missing decisions, each with the reason.</p></div>
+    <div><h3>Ask the right things</h3><p>Specific client questions that explain what each answer will change.</p></div>
+    <div><h3>Plan the work</h3><p>Deliverables as a checklist, plus complexity, risks and assumptions to confirm.</p></div>
+    <div><h3>Share it</h3><p>Download the whole brief as a PDF for the client or your team.</p></div>
+  </div>
+</section>
+{% endblock %}
