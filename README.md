@@ -91,7 +91,7 @@ The application is deployed using Render.
 
 **Live Application:** https://briefready-ivms.onrender.com
 
-**GitHub Repository:** https://github.com/anitha2012007-hash/briefready
+**GitHub Repository:** https://github.com/RakshithaCSE/BriefReady
 
 ## Testing
 
