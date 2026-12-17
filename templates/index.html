@@ -14,7 +14,7 @@
     <p class="markup-note-label">Client message</p>
     <p class="markup-text">
       I need a
-      <button class="mk ok" data-note="Confirmed: a food delivery website is the project."  data-kind="Confirmed">food delivery website</button>.
+      <button class="mk ok" data-note="Confirmed: a food delivery website is the project." data-kind="Confirmed">food delivery website</button>.
       Customers should
       <button class="mk ok" data-note="Confirmed: customers place orders." data-kind="Confirmed">order food</button>,
       restaurants should
@@ -39,6 +39,35 @@
     <div><h3>Ask the right things</h3><p>Specific client questions that explain what each answer will change.</p></div>
     <div><h3>Plan the work</h3><p>Deliverables as a checklist, plus complexity, risks and assumptions to confirm.</p></div>
     <div><h3>Share it</h3><p>Download the whole brief as a PDF for the client or your team.</p></div>
+  </div>
+</section>
+
+<section class="wrap how" id="judge-guide">
+  <h2>How to Test BriefReady AI</h2>
+  <p class="lede">No login or registration required. Open the application and follow these steps to explore its features.</p>
+
+  <div class="how-grid">
+    <div>
+      <h3>1. Generate a Brief</h3>
+      <p>Open Analyze a Brief, enter a project request or select a sample template, and generate a structured brief.</p>
+    </div>
+    <div>
+      <h3>2. Review Requirements</h3>
+      <p>Explore confirmed requirements, unclear statements, missing decisions, client questions and project risks.</p>
+    </div>
+    <div>
+      <h3>3. Track and Compare</h3>
+      <p>Update the deliverables checklist, record client approval or change requests, and compare saved briefs.</p>
+    </div>
+    <div>
+      <h3>4. Export Your Brief</h3>
+      <p>Download the brief as a PDF or Markdown file and explore the saved history.</p>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a class="btn" href="{{ url_for('dashboard') }}">Start Testing BriefReady</a>
+    <a class="btn ghost" href="{{ url_for('history') }}">View Saved Briefs</a>
   </div>
 </section>
 {% endblock %}
