@@ -33,10 +33,8 @@ It helps separate confirmed requirements from unclear statements and missing dec
 
 ### 1. Clone the repository
 
-```bash
-git clone https://github.com/anitha2012007-hash/briefready.git
-cd briefready
-```
+git clone https://github.com/RakshithaCSE/BriefReady.git
+cd BriefReady
 
 ### 2. Create a virtual environment
 
@@ -89,7 +87,7 @@ http://127.0.0.1:5000
 
 The application is deployed using Render.
 
-**Live Application:** https://briefready-ivms.onrender.com
+**Live Application:https://briefready-mg23.onrender.com
 
 **GitHub Repository:** https://github.com/RakshithaCSE/BriefReady
 
